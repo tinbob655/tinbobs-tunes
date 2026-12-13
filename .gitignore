@@ -41,3 +41,10 @@ example
 # generated native folders
 /ios
 /android
+
+.idea
+private
+
+#large files
+*.flac
+*.mp3
