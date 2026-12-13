@@ -4,13 +4,13 @@
         "releaseDate": "01/01/24",
         "image": "buccaneersAlbum.jpg",
         "tracks": [
-            ["manTheCannons.flac", "Man the Cannons"],
-            ["landHo.flac", "Land Ho"],
-            ["theMutinousHelmsmanV2.flac", "The Mutinous Helmsman V2"],
-            ["theHungeringOne.flac", "The Hungering One"],
-            ["cursedGold.flac", "Cursed Gold"],
-            ["ghostPirates.flac", "Ghost Pirates"],
-            ["rum.flac", "Rum!"]
+            ["manTheCannons.aac", "Man the Cannons"],
+            ["landHo.aac", "Land Ho"],
+            ["theMutinousHelmsmanV2.aac", "The Mutinous Helmsman V2"],
+            ["theHungeringOne.aac", "The Hungering One"],
+            ["cursedGold.aac", "Cursed Gold"],
+            ["ghostPirates.aac", "Ghost Pirates"],
+            ["rum.aac", "Rum!"]
         ]
     },
     {
@@ -18,10 +18,10 @@
         "releaseDate": "01/12/23",
         "image": "coldChristmasCrunkersAlbum.jpg",
         "tracks": [
-            ["christmasPast.mp3", "Christmas Past"],
-            ["christmasPresent.mp3", "Christmas Present"],
-            ["christmasFuture.mp3", "Christmas Future"],
-            ["comeFlyWithMeChristmasSpecial.mp3", "Come Fly With Me Christmas Special"]
+            ["christmasPast.aac", "Christmas Past"],
+            ["christmasPresent.aac", "Christmas Present"],
+            ["christmasFuture.aac", "Christmas Future"],
+            ["comeFlyWithMeChristmasSpecial.aac", "Come Fly With Me Christmas Special"]
         ]
     },
     {
@@ -29,13 +29,13 @@
         "releaseDate": "04/07/23",
         "image": "hugeGuitarAlbum.jpg",
         "tracks": [
-            ["theIronDuke.flac", "The Iron Duke"],
-            ["warDrums.flac", "War Drums"],
-            ["mrCoffee.flac", "Mr. Coffee"],
-            ["counterstrike.flac", "Counterstrike"],
-            ["doNotResist.flac", "Do Not Resist"],
-            ["forwardComrades.flac", "Forward, Comrades"],
-            ["readyAimFire.flac", "Ready, Aim, Fire"]
+            ["theIronDuke.aac", "The Iron Duke"],
+            ["warDrums.aac", "War Drums"],
+            ["mrCoffee.aac", "Mr. Coffee"],
+            ["counterstrike.aac", "Counterstrike"],
+            ["doNotResist.aac", "Do Not Resist"],
+            ["forwardComrades.aac", "Forward, Comrades"],
+            ["readyAimFire.aac", "Ready, Aim, Fire"]
         ]
     },
     {
@@ -43,8 +43,8 @@
         "releaseDate": "01/05/23",
         "image": "pipeDownRemasteredAlbum.jpg",
         "tracks": [
-            ["takeoffRemastered.flac", "Takeoff Remastered"],
-            ["cutItOutRemastered.flac", "Cut it Out Remastered"]
+            ["takeoffRemastered.aac", "Takeoff Remastered"],
+            ["cutItOutRemastered.aac", "Cut it Out Remastered"]
         ]
     },
     {
@@ -52,13 +52,13 @@
         "releaseDate": "11/04/23",
         "image": "pipeDownAlbum.jpg",
         "tracks": [
-            ["takeoff.flac", "Takeoff"],
-            ["cutItOut.flac", "Cut it Out"],
-            ["thatsCompleteLies.flac", "That's Complete Lies"],
-            ["literallyNo.flac", "Literally No"],
-            ["dontWantTheChat.flac", "Don't Want the Chat"],
-            ["iveHadItWithTheCrap.flac", "I've Had it With the Crap"],
-            ["electromanAdventuresAcoustic.flac", "Electroman Adventures (Acoustic vers)"]
+            ["takeoff.aac", "Takeoff"],
+            ["cutItOut.aac", "Cut it Out"],
+            ["thatsCompleteLies.aac", "That's Complete Lies"],
+            ["literallyNo.aac", "Literally No"],
+            ["dontWantTheChat.aac", "Don't Want the Chat"],
+            ["iveHadItWithTheCrap.aac", "I've Had it With the Crap"],
+            ["electromanAdventuresAcoustic.aac", "Electroman Adventures (Acoustic vers)"]
         ]
     },
     {
@@ -66,13 +66,13 @@
         "releaseDate": "16/01/23",
         "image": "bigJungleInnitAlbum.jpg",
         "tracks": [
-            ["westernAdventures.mp3", "Green Pastures"],
-            ["onwardsAndUpwards.mp3", "Onwards and Upwards"],
-            ["springtime.mp3", "Springtime"],
-            ["summerSun.mp3", "Summer Sun"],
-            ["theLostCity.mp3", "The Lost City"],
-            ["upInTheSky.mp3", "Up in the Sky"],
-            ["sanctuaryInTheGlades.mp3", "Sanctuary in the Glades"]
+            ["westernAdventures.aac", "Green Pastures"],
+            ["onwardsAndUpwards.aac", "Onwards and Upwards"],
+            ["springtime.aac", "Springtime"],
+            ["summerSun.aac", "Summer Sun"],
+            ["theLostCity.aac", "The Lost City"],
+            ["upInTheSky.aac", "Up in the Sky"],
+            ["sanctuaryInTheGlades.aac", "Sanctuary in the Glades"]
         ]
     },
     {
@@ -80,11 +80,11 @@
         "releaseDate": "26/02/23",
         "image": "animalFarmV2Album.jpg",
         "tracks": [
-            ["onAnimalFarmV2.mp3", "On Animal Farm V2"],
-            ["theSevenCommandments.MP3", "The 7 Commandments V2"],
-            ["theWindmillSong.MP3", "The Windmill Song V2"],
-            ["napoleonsNewRegime.MP3", "Napoleon's New Regime"],
-            ["theBattleOfTheCowshed.MP3", "The Battle of the Cowshed"]
+            ["onAnimalFarmV2.aac", "On Animal Farm V2"],
+            ["theSevenCommandments.aac", "The 7 Commandments V2"],
+            ["theWindmillSong.aac", "The Windmill Song V2"],
+            ["napoleonsNewRegime.aac", "Napoleon's New Regime"],
+            ["theBattleOfTheCowshed.aac", "The Battle of the Cowshed"]
         ]  
     },
     {
@@ -92,13 +92,13 @@
         "releaseDate": "12/11/22",
         "image": "scareETunesAlbum.jpg",
         "tracks": [
-            ["alwaysWatching.mp3", "Always Watching"],
-            ["imGoingToTakeAwayTheSignificantMajorityOfYourRights.mp3", "I'm Going to Take Away the Significant Majority of Your Rights"],
-            ["plzHelpMeIveCausedIntegralDamageToMyAnkle.mp3", "Please Help Me I've Caused Integral Damage to My Ankle"],
-            ["spookyClownPersonThingDudeManGuy.mp3", "Spooky Clown Person Thing Dude Man Guy"],
-            ["temporaryIntermission.mp3", "Temporary Intermission"],
-            ["theLastStand.mp3", "The Last Stand"],
-            ["youResembleATwitchingLobsterInManyWays.mp3", "You Resemble a Twitching Lobster in Many Ways"]
+            ["alwaysWatching.aac", "Always Watching"],
+            ["imGoingToTakeAwayTheSignificantMajorityOfYourRights.aac", "I'm Going to Take Away the Significant Majority of Your Rights"],
+            ["plzHelpMeIveCausedIntegralDamageToMyAnkle.aac", "Please Help Me I've Caused Integral Damage to My Ankle"],
+            ["spookyClownPersonThingDudeManGuy.aac", "Spooky Clown Person Thing Dude Man Guy"],
+            ["temporaryIntermission.aac", "Temporary Intermission"],
+            ["theLastStand.aac", "The Last Stand"],
+            ["youResembleATwitchingLobsterInManyWays.aac", "You Resemble a Twitching Lobster in Many Ways"]
         ]
     },
     {
@@ -106,14 +106,14 @@
         "releaseDate": "28/10/22",
         "image": "animalFarmAlbum.jpg",
         "tracks": [
-            ["onAnimalFarm.mp3", "On Animal Farm"],
-            ["theWindmillSong.mp3", "The Windmill Song"],
-            ["getOffOurLand.mp3", "Get off our Land"],
-            ["beastsOfEngland.mp3", "Beasts of England"],
-            ["theSevenCommandments.mp3", "The 7 Commandments"],
-            ["boxersDemise.mp3", "Boxer's Demise"],
-            ["sugarCandyMountain.mp3", "Sugar Candy Mountain"],
-            ["whyMustICarryTheWorldOnMyShoulders.mp3", "Why Must I Carry the World on My Shoulders"]
+            ["onAnimalFarm.aac", "On Animal Farm"],
+            ["theWindmillSong.aac", "The Windmill Song"],
+            ["getOffOurLand.aac", "Get off our Land"],
+            ["beastsOfEngland.aac", "Beasts of England"],
+            ["theSevenCommandments.aac", "The 7 Commandments"],
+            ["boxersDemise.aac", "Boxer's Demise"],
+            ["sugarCandyMountain.aac", "Sugar Candy Mountain"],
+            ["whyMustICarryTheWorldOnMyShoulders.aac", "Why Must I Carry the World on My Shoulders"]
         ]
     },
     {
@@ -121,16 +121,16 @@
         "releaseDate": "15/10/22",
         "image": "weaselPoppersAlbum.jpg",
         "tracks": [
-            ["twitchingAround.mp3", "Twitching Around"],
-            ["8bitHavinAFit.mp3", "8-Bit Havin' A Fit"],
-            ["skidaddle.mp3", "Skiddaddle"],
-            ["upDownAllAround.mp3", "Up, Down, All Around"],
-            ["mustGoFasta.mp3", "Must Go Fasta'"],
-            ["hometime.mp3", "Hometime"],
-            ["aNewDawn.mp3", "A New Dawn"],
-            ["battleOfTitans.mp3", "Battle of Titans"],
-            ["speedyMcGeedie.mp3", "Speedy McGeedie"],
-            ["huntingSomeBounty.mp3", "Hunting Some Bounty"]
+            ["twitchingAround.aac", "Twitching Around"],
+            ["8bitHavinAFit.aac", "8-Bit Havin' A Fit"],
+            ["skidaddle.aac", "Skiddaddle"],
+            ["upDownAllAround.aac", "Up, Down, All Around"],
+            ["mustGoFasta.aac", "Must Go Fasta'"],
+            ["hometime.aac", "Hometime"],
+            ["aNewDawn.aac", "A New Dawn"],
+            ["battleOfTitans.aac", "Battle of Titans"],
+            ["speedyMcGeedie.aac", "Speedy McGeedie"],
+            ["huntingSomeBounty.aac", "Hunting Some Bounty"]
         ]
     }
 ]
