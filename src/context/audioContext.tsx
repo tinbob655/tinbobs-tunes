@@ -1,7 +1,9 @@
 import {
+  createAudioPlaylist,
   setAudioModeAsync,
   useAudioPlaylist,
   useAudioPlaylistStatus,
+  type AudioPlaylist,
   type AudioSource,
 } from 'expo-audio';
 import React, {
@@ -88,7 +90,8 @@ export function AudioProvider({ children }: React.PropsWithChildren) {
 }
 
 function AudioPlayerProvider({ children }: React.PropsWithChildren) {
-  const player = useAudioPlaylist({ sources: [], updateInterval: 250 });
+  const initialPlayer = useAudioPlaylist({ sources: [], updateInterval: 250 });
+  const [player, setPlayer] = useState(initialPlayer);
   const status = useAudioPlaylistStatus(player);
   const [activePlayerId, setActivePlayerId] = useState<string | null>(null);
   const [activeQueue, setActiveQueue] = useState<Track[]>([]);
@@ -98,6 +101,17 @@ function AudioPlayerProvider({ children }: React.PropsWithChildren) {
   const ownerRef = useRef<string | null>(null);
   const shouldPlayRef = useRef(false);
   const audioModePromiseRef = useRef<Promise<void> | null>(null);
+  const playerRef = useRef<AudioPlaylist>(initialPlayer);
+
+  useEffect(
+    () => () => {
+      if (playerRef.current !== initialPlayer) {
+        playerRef.current.clearLockScreenControls();
+        playerRef.current.release();
+      }
+    },
+    [initialPlayer],
+  );
 
   const reportError = useCallback((cause: unknown) => {
     const message = cause instanceof Error ? cause.message : String(cause);
@@ -135,7 +149,7 @@ function AudioPlayerProvider({ children }: React.PropsWithChildren) {
 
   const activateMediaSession = useCallback(
     (track: Track) => {
-      player.setActiveForLockScreen(true, metadataForTrack(track), {
+      playerRef.current.setActiveForLockScreen(true, metadataForTrack(track), {
         showNextTrack: true,
         showPreviousTrack: true,
         showSeekForward: true,
@@ -144,7 +158,7 @@ function AudioPlayerProvider({ children }: React.PropsWithChildren) {
         seekBackwardIntervalSeconds: 10,
       });
     },
-    [metadataForTrack, player],
+    [metadataForTrack],
   );
 
   const loadQueue = useCallback(
@@ -159,18 +173,33 @@ function AudioPlayerProvider({ children }: React.PropsWithChildren) {
         sources.push(source);
       }
 
-      player.pause();
-      player.clear();
-      for (const source of sources) player.add(source);
+      let nextPlayer: AudioPlaylist | null = null;
+      try {
+        nextPlayer =
+          tracks.length > 0
+            ? createAudioPlaylist({ sources, updateInterval: 250 })
+            : initialPlayer;
+        if (nextPlayer !== initialPlayer && index > 0) nextPlayer.skipTo(index);
+      } catch (cause) {
+        if (nextPlayer && nextPlayer !== initialPlayer) nextPlayer.release();
+        reportError(cause);
+        return false;
+      }
 
-      if (tracks.length > 0) player.skipTo(index);
+      const previousPlayer = playerRef.current;
+      previousPlayer.pause();
+      previousPlayer.clearLockScreenControls();
+      playerRef.current = nextPlayer;
+      setPlayer(nextPlayer);
+      if (previousPlayer !== initialPlayer) previousPlayer.release();
+
       queueRef.current = tracks;
       indexRef.current = index;
       setActiveQueue(tracks);
       setError(null);
       return true;
     },
-    [player, reportError],
+    [initialPlayer, reportError],
   );
 
   const startPlaybackWhenReady = useCallback(
@@ -180,7 +209,7 @@ function AudioPlayerProvider({ children }: React.PropsWithChildren) {
         const track = queueRef.current[indexRef.current];
         if (!track) return;
         activateMediaSession(track);
-        player.play();
+        playerRef.current.play();
       };
 
       if (Platform.OS === 'web') {
@@ -190,7 +219,7 @@ function AudioPlayerProvider({ children }: React.PropsWithChildren) {
 
       void ensureAudioMode().then(startPlayback).catch(reportError);
     },
-    [activateMediaSession, ensureAudioMode, player, reportError],
+    [activateMediaSession, ensureAudioMode, reportError],
   );
 
   const playTrack = useCallback(
@@ -224,19 +253,19 @@ function AudioPlayerProvider({ children }: React.PropsWithChildren) {
     (playerId: string) => {
       if (ownerRef.current !== playerId) return;
       shouldPlayRef.current = false;
-      player.pause();
+      playerRef.current.pause();
     },
-    [player],
+    [],
   );
 
   const stop = useCallback(
     (playerId: string) => {
       if (ownerRef.current !== playerId) return;
       shouldPlayRef.current = false;
-      player.pause();
-      player.seekTo(0).catch(reportError);
+      playerRef.current.pause();
+      playerRef.current.seekTo(0).catch(reportError);
     },
-    [player, reportError],
+    [reportError],
   );
 
   const next = useCallback(
@@ -244,22 +273,22 @@ function AudioPlayerProvider({ children }: React.PropsWithChildren) {
       if (playerId && ownerRef.current !== playerId) return;
       if (indexRef.current >= queueRef.current.length - 1) return;
       indexRef.current += 1;
-      player.next();
+      playerRef.current.next();
     },
-    [player],
+    [],
   );
 
   const previous = useCallback(
     (playerId: string) => {
       if (ownerRef.current !== playerId) return;
       if (!Number.isFinite(status.currentTime) || status.currentTime > 5 || indexRef.current === 0) {
-        player.seekTo(0).catch(reportError);
+        playerRef.current.seekTo(0).catch(reportError);
         return;
       }
       indexRef.current -= 1;
-      player.previous();
+      playerRef.current.previous();
     },
-    [player, reportError, status.currentTime],
+    [reportError, status.currentTime],
   );
 
   const seek = useCallback(
@@ -275,9 +304,9 @@ function AudioPlayerProvider({ children }: React.PropsWithChildren) {
 
       const clamped = Math.max(0, Math.min(100, percentage));
       const target = Math.min(status.duration, Math.max(0, (clamped / 100) * status.duration));
-      player.seekTo(target).catch(reportError);
+      playerRef.current.seekTo(target).catch(reportError);
     },
-    [player, reportError, status.duration, status.isLoaded],
+    [reportError, status.duration, status.isLoaded],
   );
 
   const replaceQueue = useCallback(
@@ -298,10 +327,10 @@ function AudioPlayerProvider({ children }: React.PropsWithChildren) {
         ownerRef.current = null;
         shouldPlayRef.current = false;
         setActivePlayerId(null);
-        player.clearLockScreenControls();
+        playerRef.current.clearLockScreenControls();
       }
     },
-    [loadQueue, player, startPlaybackWhenReady],
+    [loadQueue, startPlaybackWhenReady],
   );
 
   const syncQueue = useCallback(
@@ -325,12 +354,12 @@ function AudioPlayerProvider({ children }: React.PropsWithChildren) {
         ownerRef.current = null;
         shouldPlayRef.current = false;
         setActivePlayerId(null);
-        player.clearLockScreenControls();
+        playerRef.current.clearLockScreenControls();
         return;
       }
       if (resumePlayback) startPlaybackWhenReady(playerId);
     },
-    [loadQueue, player, startPlaybackWhenReady],
+    [loadQueue, startPlaybackWhenReady],
   );
 
   useEffect(() => {
@@ -344,7 +373,7 @@ function AudioPlayerProvider({ children }: React.PropsWithChildren) {
     void ensureAudioMode()
       .then(() => {
         if (ownerRef.current === null) return;
-        player.updateLockScreenMetadata(metadataForTrack(currentTrack));
+        playerRef.current.updateLockScreenMetadata(metadataForTrack(currentTrack));
       })
       .catch(reportError);
   }, [

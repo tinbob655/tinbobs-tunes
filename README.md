@@ -14,7 +14,9 @@ Use the Expo development build or Android Studio to run the Android app. For a n
 build, run:
 
 ```bash
-npx expo run:android
+npx expo prebuild --platform android
+cd android
+./gradlew assembleRelease
 ```
 
 Android playback uses a Media3 media session for notification and lock-screen play/pause, previous,
