@@ -507,16 +507,31 @@ export const Styles = StyleSheet.create({
     fontWeight: '700',
     marginTop: 7,
   },
-  progressBar: {
+  progressContainer: {
+    height: 28,
+    justifyContent: 'center',
+    marginTop: 10,
+  },
+  progressTrack: {
     backgroundColor: '#29352b',
-    borderRadius: 4,
     height: 6,
-    marginTop: 16,
-    overflow: 'hidden',
+    position: 'relative',
+  },
+  progressThumb: {
+    backgroundColor: Colors.primary,
+    borderColor: Colors.surface,
+    borderRadius: 7,
+    borderWidth: 2,
+    height: 14,
+    marginLeft: -7,
+    position: 'absolute',
+    top: -4,
+    width: 14,
   },
   progressFill: {
     backgroundColor: Colors.primary,
     height: '100%',
+    maxWidth: '100%',
   },
   timeRow: {
     flexDirection: 'row',

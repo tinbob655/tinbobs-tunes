@@ -1,7 +1,7 @@
 import {
   setAudioModeAsync,
-  useAudioPlayer,
-  useAudioPlayerStatus,
+  useAudioPlaylist,
+  useAudioPlaylistStatus,
   type AudioSource,
 } from 'expo-audio';
 import React, {
@@ -88,20 +88,16 @@ export function AudioProvider({ children }: React.PropsWithChildren) {
 }
 
 function AudioPlayerProvider({ children }: React.PropsWithChildren) {
-  const player = useAudioPlayer(null, { updateInterval: 500 });
-  const status = useAudioPlayerStatus(player);
+  const player = useAudioPlaylist({ sources: [], updateInterval: 250 });
+  const status = useAudioPlaylistStatus(player);
   const [activePlayerId, setActivePlayerId] = useState<string | null>(null);
   const [activeQueue, setActiveQueue] = useState<Track[]>([]);
-  const [currentIndex, setCurrentIndex] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const queueRef = useRef<Track[]>([]);
   const indexRef = useRef(0);
   const ownerRef = useRef<string | null>(null);
-  const playingRef = useRef(status.playing);
-
-  useEffect(() => {
-    playingRef.current = status.playing;
-  }, [status.playing]);
+  const shouldPlayRef = useRef(false);
+  const audioModePromiseRef = useRef<Promise<void> | null>(null);
 
   const reportError = useCallback((cause: unknown) => {
     const message = cause instanceof Error ? cause.message : String(cause);
@@ -109,84 +105,162 @@ function AudioPlayerProvider({ children }: React.PropsWithChildren) {
     setError(`Audio playback failed: ${message}`);
   }, []);
 
+  const ensureAudioMode = useCallback(() => {
+    if (!audioModePromiseRef.current) {
+      audioModePromiseRef.current = setAudioModeAsync({
+        playsInSilentMode: true,
+        interruptionMode: 'doNotMixPersistent',
+        shouldPlayInBackground: true,
+      }).catch((cause: unknown) => {
+        audioModePromiseRef.current = null;
+        throw cause;
+      });
+    }
+
+    return audioModePromiseRef.current;
+  }, []);
+
   useEffect(() => {
-    setAudioModeAsync({
-      playsInSilentMode: true,
-      interruptionMode: 'doNotMix',
-      shouldPlayInBackground: true,
-    }).catch(reportError);
-  }, [reportError]);
+    ensureAudioMode().catch(reportError);
+  }, [ensureAudioMode, reportError]);
 
-  const playTrack = useCallback(
-    (playerId: string, tracks: Track[], index: number, shouldPlay = true) => {
-      const track = tracks[index];
-      if (!track) return;
+  const metadataForTrack = useCallback(
+    (track: Track) => ({
+      title: track.trackName,
+      artist: 'Tinbob',
+      albumTitle: "Tinbob's Tunes",
+    }),
+    [],
+  );
 
-      const source: AudioSource | undefined = audioAssets[track.fileName];
-      if (source === undefined || source === null) {
-        reportError(new Error(`Audio asset is missing: ${track.fileName}`));
-        return;
+  const activateMediaSession = useCallback(
+    (track: Track) => {
+      player.setActiveForLockScreen(true, metadataForTrack(track), {
+        showNextTrack: true,
+        showPreviousTrack: true,
+        showSeekForward: true,
+        showSeekBackward: true,
+        seekForwardIntervalSeconds: 10,
+        seekBackwardIntervalSeconds: 10,
+      });
+    },
+    [metadataForTrack, player],
+  );
+
+  const loadQueue = useCallback(
+    (tracks: Track[], index: number) => {
+      const sources: AudioSource[] = [];
+      for (const track of tracks) {
+        const source = audioAssets[track.fileName];
+        if (source === undefined || source === null) {
+          reportError(new Error(`Audio asset is missing: ${track.fileName}`));
+          return false;
+        }
+        sources.push(source);
       }
 
-      try {
-        queueRef.current = tracks;
-        indexRef.current = index;
-        ownerRef.current = playerId;
-        setActiveQueue(tracks);
-        setCurrentIndex(index);
-        setActivePlayerId(playerId);
-        setError(null);
-        player.replace(source);
-        if (shouldPlay) player.play();
-        else player.pause();
-      } catch (cause) {
-        reportError(cause);
-      }
+      player.pause();
+      player.clear();
+      for (const source of sources) player.add(source);
+
+      if (tracks.length > 0) player.skipTo(index);
+      queueRef.current = tracks;
+      indexRef.current = index;
+      setActiveQueue(tracks);
+      setError(null);
+      return true;
     },
     [player, reportError],
   );
 
-  const resume = useCallback(
-    (playerId: string, tracks: Track[]) => {
-      if (ownerRef.current === playerId && queueRef.current.length > 0) {
-        setError(null);
+  const startPlaybackWhenReady = useCallback(
+    (playerId: string) => {
+      const startPlayback = () => {
+        if (ownerRef.current !== playerId || !shouldPlayRef.current) return;
+        const track = queueRef.current[indexRef.current];
+        if (!track) return;
+        activateMediaSession(track);
         player.play();
-      } else {
-        playTrack(playerId, tracks, 0);
+      };
+
+      if (Platform.OS === 'web') {
+        startPlayback();
+        return;
       }
+
+      void ensureAudioMode().then(startPlayback).catch(reportError);
     },
-    [playTrack, player],
+    [activateMediaSession, ensureAudioMode, player, reportError],
   );
 
-  const pause = useCallback((playerId: string) => {
-    if (ownerRef.current !== playerId) return;
-    player.pause();
-  }, [player]);
+  const playTrack = useCallback(
+    (playerId: string, tracks: Track[], index: number) => {
+      const track = tracks[index];
+      if (!track || !loadQueue(tracks, index)) return;
 
-  const stop = useCallback((playerId: string) => {
-    if (ownerRef.current !== playerId) return;
-    player.pause();
-    player.seekTo(0).catch(reportError);
-  }, [player, reportError]);
+      ownerRef.current = playerId;
+      shouldPlayRef.current = true;
+      setActivePlayerId(playerId);
+      startPlaybackWhenReady(playerId);
+    },
+    [loadQueue, startPlaybackWhenReady],
+  );
 
-  const next = useCallback((playerId?: string) => {
-    if (playerId && ownerRef.current !== playerId) return;
-    const nextIndex = indexRef.current + 1;
-    if (ownerRef.current && nextIndex < queueRef.current.length) {
-      playTrack(ownerRef.current, queueRef.current, nextIndex);
-    }
-  }, [playTrack]);
+  const resume = useCallback(
+    (playerId: string, tracks: Track[]) => {
+      if (ownerRef.current !== playerId || queueRef.current.length === 0) {
+        playTrack(playerId, tracks, 0);
+        return;
+      }
 
-  const previous = useCallback((playerId: string) => {
-    if (ownerRef.current !== playerId) return;
-    if (!Number.isFinite(status.currentTime) || status.currentTime > 5 || indexRef.current === 0) {
+      shouldPlayRef.current = true;
+      setError(null);
+      startPlaybackWhenReady(playerId);
+    },
+    [playTrack, startPlaybackWhenReady],
+  );
+
+  const pause = useCallback(
+    (playerId: string) => {
+      if (ownerRef.current !== playerId) return;
+      shouldPlayRef.current = false;
+      player.pause();
+    },
+    [player],
+  );
+
+  const stop = useCallback(
+    (playerId: string) => {
+      if (ownerRef.current !== playerId) return;
+      shouldPlayRef.current = false;
+      player.pause();
       player.seekTo(0).catch(reportError);
-      return;
-    }
-    if (ownerRef.current) {
-      playTrack(ownerRef.current, queueRef.current, indexRef.current - 1);
-    }
-  }, [playTrack, player, reportError, status.currentTime]);
+    },
+    [player, reportError],
+  );
+
+  const next = useCallback(
+    (playerId?: string) => {
+      if (playerId && ownerRef.current !== playerId) return;
+      if (indexRef.current >= queueRef.current.length - 1) return;
+      indexRef.current += 1;
+      player.next();
+    },
+    [player],
+  );
+
+  const previous = useCallback(
+    (playerId: string) => {
+      if (ownerRef.current !== playerId) return;
+      if (!Number.isFinite(status.currentTime) || status.currentTime > 5 || indexRef.current === 0) {
+        player.seekTo(0).catch(reportError);
+        return;
+      }
+      indexRef.current -= 1;
+      player.previous();
+    },
+    [player, reportError, status.currentTime],
+  );
 
   const seek = useCallback(
     (percentage: number) => {
@@ -209,77 +283,81 @@ function AudioPlayerProvider({ children }: React.PropsWithChildren) {
   const replaceQueue = useCallback(
     (playerId: string, tracks: Track[], currentFileName?: string) => {
       if (ownerRef.current !== playerId) return;
-      const nextIndex = currentFileName
-        ? tracks.findIndex((track) => track.fileName === currentFileName)
+      const currentTrackFile =
+        currentFileName ?? queueRef.current[indexRef.current]?.fileName;
+      const nextIndex = currentTrackFile
+        ? tracks.findIndex((track) => track.fileName === currentTrackFile)
         : indexRef.current;
-      queueRef.current = tracks;
-      setActiveQueue(tracks);
-      if (nextIndex >= 0) {
-        indexRef.current = nextIndex;
-        setCurrentIndex(nextIndex);
+      const boundedIndex = Math.max(0, Math.min(nextIndex, tracks.length - 1));
+      const resumePlayback = shouldPlayRef.current;
+
+      if (!loadQueue(tracks, boundedIndex)) return;
+      shouldPlayRef.current = resumePlayback;
+      if (resumePlayback) startPlaybackWhenReady(playerId);
+      if (tracks.length === 0) {
+        ownerRef.current = null;
+        shouldPlayRef.current = false;
+        setActivePlayerId(null);
+        player.clearLockScreenControls();
       }
     },
-    [],
+    [loadQueue, player, startPlaybackWhenReady],
   );
 
   const syncQueue = useCallback(
     (playerId: string, tracks: Track[]) => {
       if (ownerRef.current !== playerId) return;
+      const unchangedMembership =
+        tracks.length === queueRef.current.length &&
+        tracks.every((track) => queueRef.current.some((queued) => queued.fileName === track.fileName));
+      if (unchangedMembership) return;
+
       const currentFileName = queueRef.current[indexRef.current]?.fileName;
       const nextIndex = currentFileName
         ? tracks.findIndex((track) => track.fileName === currentFileName)
         : -1;
+      const boundedIndex =
+        tracks.length === 0 ? 0 : nextIndex >= 0 ? nextIndex : Math.min(indexRef.current, tracks.length - 1);
+      const resumePlayback = shouldPlayRef.current;
 
+      if (!loadQueue(tracks, boundedIndex)) return;
       if (tracks.length === 0) {
-        queueRef.current = [];
-        indexRef.current = 0;
         ownerRef.current = null;
-        setActiveQueue([]);
-        setCurrentIndex(0);
+        shouldPlayRef.current = false;
         setActivePlayerId(null);
         player.clearLockScreenControls();
-        player.pause();
-        player.replace(null);
         return;
       }
-
-      if (nextIndex >= 0) {
-        queueRef.current = tracks;
-        indexRef.current = nextIndex;
-        setActiveQueue(tracks);
-        setCurrentIndex(nextIndex);
-        return;
-      }
-
-      playTrack(
-        playerId,
-        tracks,
-        Math.min(indexRef.current, tracks.length - 1),
-        playingRef.current,
-      );
+      if (resumePlayback) startPlaybackWhenReady(playerId);
     },
-    [playTrack, player],
+    [loadQueue, player, startPlaybackWhenReady],
   );
 
-  const currentTrack = activeQueue[currentIndex];
   useEffect(() => {
-    if (!currentTrack) return;
-
-    player.setActiveForLockScreen(
-      true,
-      {
-        title: currentTrack.trackName,
-        artist: 'Tinbob',
-        albumTitle: "Tinbob's Tunes",
-      },
-      { showNextTrack: true, showPreviousTrack: true },
-    );
-  }, [currentTrack, player]);
+    indexRef.current = status.currentIndex;
+  }, [status.currentIndex]);
 
   useEffect(() => {
-    if (status.didJustFinish) next();
-  }, [next, status.didJustFinish]);
+    const currentTrack = activeQueue[status.currentIndex];
+    if (!currentTrack || ownerRef.current === null) return;
 
+    void ensureAudioMode()
+      .then(() => {
+        if (ownerRef.current === null) return;
+        player.updateLockScreenMetadata(metadataForTrack(currentTrack));
+      })
+      .catch(reportError);
+  }, [
+    activeQueue,
+    ensureAudioMode,
+    metadataForTrack,
+    player,
+    reportError,
+    status.currentIndex,
+  ]);
+
+  const currentIndex =
+    activePlayerId === null ? 0 : Math.min(status.currentIndex, Math.max(activeQueue.length - 1, 0));
   const value = useMemo<AudioContextValue>(
     () => ({
       activePlayerId,
@@ -292,7 +370,7 @@ function AudioPlayerProvider({ children }: React.PropsWithChildren) {
         Number.isFinite(status.currentTime) &&
         Number.isFinite(status.duration) &&
         status.duration > 0
-          ? (status.currentTime / status.duration) * 100
+          ? Math.max(0, Math.min(100, (status.currentTime / status.duration) * 100))
           : 0,
       error,
       playTrack,

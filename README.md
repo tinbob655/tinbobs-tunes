@@ -17,6 +17,11 @@ build, run:
 npx expo run:android
 ```
 
+Android playback uses a Media3 media session for notification and lock-screen play/pause, previous,
+next, and seeking controls. The Expo Audio background-playback config plugin must remain enabled;
+some device manufacturers may still require unrestricted battery usage for reliable background
+playback.
+
 ## Music and artwork
 
 Audio and cover assets from the original project are stored under `assets/audio` and

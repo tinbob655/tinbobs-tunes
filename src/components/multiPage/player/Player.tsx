@@ -83,7 +83,13 @@ export default function Player({
   }
 
   const handleProgressPress = (event: GestureResponderEvent) => {
-    if (!Number.isFinite(progressWidth) || progressWidth <= 0 || !isActive) return;
+    if (
+      !Number.isFinite(progressWidth) ||
+      progressWidth <= 0 ||
+      !isActive
+    ) {
+      return;
+    }
 
     const seekFromLeft = (left: number, x: number) => {
       playback.seek(((x - left) / progressWidth) * 100);
@@ -108,6 +114,17 @@ export default function Player({
     if (Number.isFinite(event.nativeEvent.pageX)) {
       const pageX = event.nativeEvent.pageX;
       progressBarRef.current?.measureInWindow((left) => seekFromLeft(left, pageX));
+    }
+  };
+
+  const seekFromNativeTouch = (event: GestureResponderEvent) => {
+    if (
+      isActive &&
+      Number.isFinite(progressWidth) &&
+      progressWidth > 0 &&
+      Number.isFinite(event.nativeEvent.locationX)
+    ) {
+      playback.seek((event.nativeEvent.locationX / progressWidth) * 100);
     }
   };
 
@@ -198,18 +215,34 @@ export default function Player({
         </>
       )}
 
-      <Pressable
-        ref={progressBarRef}
-        accessibilityRole="adjustable"
-        accessibilityLabel="Track progress"
-        accessibilityValue={{ min: 0, max: 100, now: progress }}
-        onLayout={(event) => setProgressWidth(event.nativeEvent.layout.width)}
-        onPress={handleProgressPress}
-        hitSlop={{ top: 10, bottom: 10 }}
-        style={Styles.progressBar}
-      >
-        <View pointerEvents="none" style={[Styles.progressFill, { width: `${progress}%` }]} />
-      </Pressable>
+      {Platform.OS === 'web' ? (
+        <Pressable
+          ref={progressBarRef}
+          accessibilityRole="adjustable"
+          accessibilityLabel="Track progress"
+          accessibilityValue={{ min: 0, max: 100, now: progress }}
+          onLayout={(event) => setProgressWidth(event.nativeEvent.layout.width)}
+          onPress={handleProgressPress}
+          hitSlop={{ top: 10, bottom: 10 }}
+          style={Styles.progressContainer}
+        >
+          <ProgressTrack progress={progress} />
+        </Pressable>
+      ) : (
+        <View
+          accessibilityRole="adjustable"
+          accessibilityLabel="Track progress"
+          accessibilityValue={{ min: 0, max: 100, now: progress }}
+          onLayout={(event) => setProgressWidth(event.nativeEvent.layout.width)}
+          onStartShouldSetResponder={() => isActive}
+          onResponderGrant={seekFromNativeTouch}
+          onResponderMove={seekFromNativeTouch}
+          onResponderRelease={seekFromNativeTouch}
+          style={Styles.progressContainer}
+        >
+          <ProgressTrack progress={progress} />
+        </View>
+      )}
       <View style={Styles.timeRow}>
         <Text style={Styles.playerTime}>{timeLabel(currentTime)}</Text>
         <Text style={Styles.playerTime}>{timeLabel(duration)}</Text>
@@ -357,6 +390,15 @@ export default function Player({
 }
 
 type PlayerIcon = 'next' | 'pause' | 'play' | 'previous' | 'shuffle' | 'stop';
+
+function ProgressTrack({ progress }: { progress: number }) {
+  return (
+    <View pointerEvents="none" style={Styles.progressTrack}>
+      <View style={[Styles.progressFill, { width: `${progress}%` }]} />
+      <View style={[Styles.progressThumb, { left: `${progress}%` }]} />
+    </View>
+  );
+}
 
 const playerIcons = {
   previous: { ios: 'backward.end.fill', android: 'skip_previous', web: 'skip_previous' },
